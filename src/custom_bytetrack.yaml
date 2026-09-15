@@ -1,0 +1,22 @@
+# custom_bytetrack.yaml
+# Based on Ultralytics' default bytetrack.yaml, with tuning for CCTV-style
+# footage where people get briefly occluded (by other people, poles, doorways).
+
+tracker_type: bytetrack
+
+track_high_thresh: 0.5    # default 0.5 — confidence to start a new confirmed track
+track_low_thresh: 0.1     # default 0.1 — confidence floor for secondary association
+new_track_thresh: 0.6     # default 0.6 — raise this if you're getting spurious new IDs
+                          # from false-positive detections; lower it if real people
+                          # aren't getting IDs assigned fast enough
+
+track_buffer: 60          # default 30 — frames to keep a "lost" track alive before
+                          # giving up. Doubling this lets IDs survive a person walking
+                          # behind another person or briefly out of frame.
+
+match_thresh: 0.8         # default 0.8 — IoU threshold for matching detections to
+                          # existing tracks. Lower slightly (e.g. 0.7) if fast-moving
+                          # people are causing ID switches because their box moved
+                          # too far between frames to match.
+
+fuse_score: True

@@ -1,0 +1,26 @@
+# Virtual environments
+venv/
+venv_linux/
+env/
+
+# Model weights (auto-downloaded on execution)
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Video datasets
+*.mp4
+*.avi
+*.mkv
+*.mov
+
+# Binary logs and heavy tensors
+30_percent_log.csv
+*.npy
+person_*_best_snapshot.jpg
+
+# Editor and cache
+.vscode/
+__pycache__/
+*.pyc
