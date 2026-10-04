@@ -24,3 +24,5 @@ person_*_best_snapshot.jpg
 .vscode/
 __pycache__/
 *.pyc
+test_output/
+person_1_*

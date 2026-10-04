@@ -40,30 +40,30 @@ def compute_geometric_ratios(keypoints_xy):
     geo_vector[:len(ratios)] = ratios
     return geo_vector
 
+import torch
+import torchreid
+from torchvision import transforms
+
 class AppearanceExtractor:
-    """
-    Module M3: Extracts a 512-dim normalized appearance embedding
-    from a cropped person image.
-    """
     def __init__(self):
-        # 512-dim feature extractor using ResNet backbone
-        self.model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
-        self.model.fc = nn.Linear(self.model.fc.in_features, 512)
+        # Load pretrained OSNet x1_0 (outputs 512-D directly)
+        self.model = torchreid.models.build_model(
+            name="osnet_x1_0",
+            num_classes=1000,
+            pretrained=True
+        )
         self.model.eval()
-        self.transform = T.Compose([
-            T.Resize((256, 128)),
-            T.ToTensor(),
-            T.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        self.transform = transforms.Compose([
+            transforms.ToPILImage(),
+            transforms.Resize((256, 128)),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ])
 
     def extract(self, crop_bgr):
-        if crop_bgr is None or crop_bgr.size == 0:
-            return np.zeros(512, dtype=np.float32)
-        
-        img_rgb = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB)
-        tensor = self.transform(Image.fromarray(img_rgb)).unsqueeze(0)
+        crop_rgb = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB)
+        tensor = self.transform(crop_rgb).unsqueeze(0)
         with torch.no_grad():
-            vec = self.model(tensor).squeeze().cpu().numpy()
-        # L2 Normalization
-        norm = np.linalg.norm(vec) + 1e-6
-        return (vec / norm).astype(np.float32)
+            features = self.model(tensor)
+        vec = features.cpu().numpy().flatten()
+        return vec / (np.linalg.norm(vec) + 1e-6)
